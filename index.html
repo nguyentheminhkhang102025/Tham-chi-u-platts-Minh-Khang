@@ -1,0 +1,2413 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Platts Singapore Live — Minh Khang</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --card-sub: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --up: #16a34a;
+      --down: #dc2626;
+      --sky-bg: #f0f9ff;
+      --sky-border: #bae6fd;
+      --sky-text: #0369a1;
+      --primary: #0284c7;
+      --emerald: #059669;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Thông báo nổi */
+    .toast-wrap {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      z-index: 60;
+      width: 92%;
+      max-width: 480px;
+      pointer-events: none;
+    }
+    .toast-box {
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid var(--sky-border);
+      color: var(--sky-text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .toast-box.success { border-color: #a7f3d0; color: #065f46; }
+    .toast-box.warn { border-color: #fde68a; color: #92400e; }
+    .toast-box.error { border-color: #fecdd3; color: #9f1239; }
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* Màn hình đăng nhập */
+    .auth-container {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: calc(100vh - 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 0;
+    }
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .auth-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--sky-bg);
+      border: 1px solid var(--sky-border);
+      color: var(--sky-text);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .auth-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .auth-sub {
+      margin: 4px 0 16px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 800;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .btn-quick {
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--sky-border);
+      background: var(--sky-bg);
+      color: var(--sky-text);
+    }
+    .btn-quick.member {
+      background: var(--card-sub);
+      border-color: var(--border);
+      color: #334155;
+    }
+    .saved-chips-wrap { margin-bottom: 12px; }
+    .saved-chips-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .input-wrap { position: relative; }
+    .form-input, .form-select {
+      width: 100%;
+      border-radius: 12px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .remember-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #475569;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .remember-lbl input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-submit.emerald { background: var(--emerald); }
+    .err-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--down);
+      text-align: center;
+      min-height: 16px;
+    }
+
+    /* Giao diện bảng giá chính */
+    .app-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding-bottom: 28px;
+    }
+    .top-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .user-meta { min-width: 0; }
+    .user-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      flex-shrink: 0;
+    }
+    .dot.live {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      animation: livePulse 2.4s ease-in-out infinite;
+    }
+    .dot.sky { background: #0ea5e9; }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.9); }
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+      flex-shrink: 0;
+    }
+    .live-pill.paused {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+    .user-name {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .role-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--sky-bg);
+      color: var(--sky-text);
+      border: 1px solid var(--sky-border);
+      flex-shrink: 0;
+    }
+    .clock-line {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn.live-active {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #047857;
+    }
+    .mini-btn.sky {
+      background: var(--sky-bg);
+      border-color: var(--sky-border);
+      color: var(--sky-text);
+    }
+    .mini-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .mini-btn.danger {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #be123c;
+    }
+    .moc-strip {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .moc-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      min-width: 0;
+      text-align: left;
+    }
+    .moc-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--sky-bg);
+      border: 1px solid var(--sky-border);
+      color: var(--sky-text);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .moc-badge.weekend {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+    .moc-desc {
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .moc-desc.weekend { color: #b45309; }
+    .moc-win {
+      color: #94a3b8;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Thẻ giá chính */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quote-card {
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transform: translate3d(0, 0, 0);
+      contain: content;
+      transition: background-color 0.45s ease, border-color 0.45s ease;
+    }
+    .quote-card.card-up {
+      background-color: #ecfdf5;
+      border-color: #86efac;
+    }
+    .quote-card.card-down {
+      background-color: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .q-left {
+      flex: 1;
+      min-width: 0;
+      padding-right: 4px;
+    }
+    .q-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--text);
+    }
+    .q-meta {
+      margin: 6px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .q-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      text-align: right;
+    }
+    .q-nums {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .q-price {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+    .q-sub {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .q-delta {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .q-delta.up { color: var(--up); }
+    .q-delta.down { color: var(--down); }
+    .q-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: #ffffff;
+      background: #64748b;
+      transition: background-color 0.35s ease;
+    }
+    .q-pill.up { background: var(--up); }
+    .q-pill.down { background: var(--down); }
+    .q-pill.flat { background: #64748b; }
+    .q-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+    .hist-trigger {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1;
+      padding: 5px;
+      cursor: pointer;
+    }
+
+    /* Các ngăn mở rộng (Lịch sử, Khung MOC, Admin) */
+    .drawer-box {
+      margin-top: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .drawer-box.sky { border-color: var(--sky-border); }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .drawer-title { margin: 0; font-size: 13px; font-weight: 800; }
+    .drawer-sub { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .tier-item {
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      margin-bottom: 6px;
+    }
+    .tier-item.active { background: var(--sky-bg); border-color: #7dd3fc; }
+    .tier-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .tier-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .tier-mult {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+    .tier-item.active .tier-mult {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .tier-desc { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+    .tier-item.active .tier-desc { color: var(--sky-text); font-weight: 500; }
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .admin-tab-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .admin-tab-btn.active {
+      background: var(--sky-bg);
+      border-color: #7dd3fc;
+      color: var(--sky-text);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .input-sm {
+      width: 100%;
+      border-radius: 10px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+    }
+    .input-sm:focus { background: #ffffff; border-color: var(--primary); }
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .scroll-box { max-height: 240px; overflow-y: auto; }
+
+    /* Bảng các mã xăng dầu online tham chiếu */
+    .ref-section {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .ref-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ref-title { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .ref-sub { font-size: 11px; color: var(--muted); }
+    .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ref-item {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+    .ref-item.up { background: #ecfdf5; border-color: #a7f3d0; }
+    .ref-item.down { background: #fef2f2; border-color: #fecdd3; }
+    .ref-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--sky-text);
+    }
+    .ref-src {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .ref-name { font-size: 11px; font-weight: 600; color: #475569; margin-top: 2px; }
+    .ref-nums {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 5px;
+    }
+    .ref-bbl { font-size: 15px; font-weight: 800; color: var(--text); }
+    .ref-raw { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+    .ref-delta { font-size: 11px; font-weight: 800; margin-top: 2px; }
+    .ref-delta.up { color: var(--up); }
+    .ref-delta.down { color: var(--down); }
+    .ref-delta.flat { color: var(--muted); }
+
+    /* Bảng công thức & Diễn giải tính Platts thời gian thực */
+    .formula-section {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .formula-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .formula-card {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+    }
+    .formula-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .formula-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--sky-bg);
+      border: 1px solid var(--sky-border);
+      color: var(--sky-text);
+    }
+    .formula-eq {
+      margin-top: 5px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0369a1;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .formula-live-calc {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.45;
+    }
+    .formula-note {
+      margin-top: 4px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .conv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+    .conv-table th, .conv-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .conv-table th {
+      background: #f1f5f9;
+      font-weight: 800;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Thông báo nổi -->
+  <div id="toastBanner" class="toast-wrap hidden">
+    <div id="toastInner" class="toast-box">
+      <span id="toastText"></span>
+      <button type="button" onclick="hideToast()" class="toast-close">✕</button>
+    </div>
+  </div>
+
+  <!-- ================= MÀN HÌNH ĐĂNG NHẬP ================= -->
+  <div id="authScreen" class="auth-container">
+    <div class="auth-card">
+      <div class="auth-top">
+        <span class="pill-badge">PLATTS SINGAPORE LIVE · NỘI BỘ</span>
+        <span style="font-size:11px;font-weight:700;color:#94a3b8;">Giờ VN (GMT+7)</span>
+      </div>
+
+      <h1 class="auth-title">Cổng truy cập bảng giá</h1>
+      <p class="auth-sub">Đăng nhập tài khoản thành viên, Quản trị viên (Admin) hoặc đăng ký mới để theo dõi giá Platts Singapore.</p>
+
+      <div class="seg-tabs">
+        <button type="button" id="authTabLoginBtn" onclick="switchAuthMode('login')" class="seg-btn active">Đăng nhập</button>
+        <button type="button" id="authTabRegisterBtn" onclick="switchAuthMode('register')" class="seg-btn">Đăng ký thành viên</button>
+      </div>
+
+      <!-- Khung đăng nhập -->
+      <div id="loginPanel">
+        <div class="quick-grid">
+          <button type="button" onclick="focusAdminLogin()" class="btn-quick">🔐 Đăng nhập Admin</button>
+          <button type="button" onclick="quickLogin('thanhvien', '123456')" class="btn-quick member">👤 Vào Thành viên</button>
+        </div>
+
+        <div id="adminHintBanner" class="hidden" style="margin-bottom:12px;padding:9px 11px;border-radius:10px;background:var(--sky-bg);border:1px solid var(--sky-border);font-size:11.5px;color:var(--sky-text);line-height:1.4;">
+          <strong>Chế độ đăng nhập Admin:</strong> Nhập mật khẩu Admin của bạn (mặc định ban đầu: <code>admin123</code>) rồi bấm <strong>Đăng nhập hệ thống</strong>.
+        </div>
+
+        <div id="savedAccountsBox" class="saved-chips-wrap hidden">
+          <div class="saved-chips-lbl">Tài khoản thành viên đã lưu trên máy:</div>
+          <div id="savedAccountChips" class="chips-row"></div>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="on">
+          <div class="form-group">
+            <label for="loginUser" class="form-lbl">Tên đăng nhập</label>
+            <input id="loginUser" name="username" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="Nhập tên đăng nhập" required class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label for="loginPass" class="form-lbl">Mật khẩu</label>
+            <div class="input-wrap">
+              <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required class="form-input" style="padding-right:52px;" />
+              <button type="button" onclick="toggleInputVisibility('loginPass', this)" class="eye-btn">Hiện</button>
+            </div>
+          </div>
+
+          <label class="remember-lbl">
+            <input id="rememberMe" type="checkbox" checked />
+            <span>Ghi nhớ tên đăng nhập & mật khẩu</span>
+          </label>
+
+          <button type="submit" class="btn-submit">Đăng nhập hệ thống</button>
+          <div id="loginError" class="err-msg"></div>
+        </form>
+
+        <!-- Mục cài đặt / đổi mật khẩu Admin -->
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <button type="button" onclick="toggleAdminPassSetup()" class="mini-btn sky" style="width:100%;padding:8px;">
+            🔑 Cài đặt / Đổi mật khẩu Admin bảo mật
+          </button>
+          <div id="adminPassSetupBox" class="hidden" style="margin-top:10px;background:var(--card-sub);border:1px solid var(--sky-border);border-radius:12px;padding:10px;">
+            <div style="font-size:11px;font-weight:800;color:var(--sky-text);margin-bottom:6px;">
+              Thiết lập mật khẩu riêng cho Admin (Mặc định ban đầu: admin123)
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="adminOldPass" class="form-lbl">Mật khẩu Admin hiện tại</label>
+              <input id="adminOldPass" type="password" placeholder="Nhập mật khẩu Admin hiện tại" class="input-sm" />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="adminNewPass" class="form-lbl">Mật khẩu Admin mới (tối thiểu 4 ký tự)</label>
+              <input id="adminNewPass" type="password" placeholder="Nhập mật khẩu mới bảo mật" class="input-sm" />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="adminConfirmPass" class="form-lbl">Xác nhận mật khẩu Admin mới</label>
+              <input id="adminConfirmPass" type="password" placeholder="Nhập lại mật khẩu mới" class="input-sm" />
+            </div>
+            <button type="button" onclick="updateAdminPasswordFromLogin()" class="btn-submit" style="padding:9px;font-size:12px;">
+              Lưu mật khẩu Admin mới
+            </button>
+            <div id="adminPassSetupMsg" class="err-msg" style="margin-top:6px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khung đăng ký thành viên -->
+      <div id="registerPanel" class="hidden">
+        <form id="registerForm" onsubmit="handleRegister(event)" autocomplete="on">
+          <div class="form-group">
+            <label for="regDisplayName" class="form-lbl">Họ tên / Tên hiển thị</label>
+            <input id="regDisplayName" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn A" required class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label for="regUsername" class="form-lbl">Tên đăng nhập (viết liền không dấu)</label>
+            <input id="regUsername" name="username" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="Ví dụ: minh_khang" required class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label for="regPassword" class="form-lbl">Mật khẩu</label>
+            <div class="input-wrap">
+              <input id="regPassword" name="new-password" type="password" autocomplete="new-password" placeholder="Tối thiểu 4 ký tự" required class="form-input" style="padding-right:52px;" />
+              <button type="button" onclick="toggleInputVisibility('regPassword', this)" class="eye-btn">Hiện</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="regConfirm" class="form-lbl">Xác nhận mật khẩu</label>
+            <input id="regConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" required class="form-input" />
+          </div>
+
+          <button type="submit" class="btn-submit emerald">Đăng ký & Vào xem giá ngay</button>
+          <div id="registerError" class="err-msg"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MÀN HÌNH BẢNG GIÁ CHÍNH ================= -->
+  <div id="appScreen" class="app-container hidden">
+    <header class="top-header">
+      <div class="header-row">
+        <div class="user-meta">
+          <div class="user-line">
+            <span id="statusDot" class="dot live"></span>
+            <strong id="currentUserDisplay" class="user-name">--</strong>
+            <span id="currentRoleTag" class="role-badge">--</span>
+            <span id="liveStatusPill" class="live-pill">● ĐANG LIVE</span>
+          </div>
+          <div id="vnClock" class="clock-line tabular-nums">--</div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" id="btnToggleLive" onclick="toggleNaturalLive()" class="mini-btn live-active">● Đang Live</button>
+          <button type="button" id="btnMocSchedule" onclick="toggleDrawer('mocDrawer')" class="mini-btn sky hidden">Khung MOC</button>
+          <button type="button" id="btnFormulaGuide" onclick="toggleDrawer('formulaDrawer')" class="mini-btn sky hidden">Công thức</button>
+          <button type="button" id="btnSyncApi" onclick="fetchOilPriceApi()" class="mini-btn hidden">API</button>
+          <button type="button" id="btnLock1530" onclick="manualLock1530(false)" class="mini-btn hidden">Khóa 15:30</button>
+          <button type="button" id="btnOpenAdmin" onclick="toggleDrawer('adminDrawer')" class="mini-btn primary hidden">Admin</button>
+          <button type="button" onclick="logout()" class="mini-btn danger">Thoát</button>
+        </div>
+      </div>
+
+      <div id="mocStripBar" class="moc-strip hidden">
+        <button type="button" onclick="toggleDrawer('mocDrawer')" class="moc-trigger">
+          <span id="mocActiveBadge" class="moc-badge tabular-nums">MOC ×1.00</span>
+          <span id="sessionBannerText" class="moc-desc">--</span>
+        </button>
+        <span id="mocShortWindow" class="moc-win tabular-nums">--:--</span>
+      </div>
+    </header>
+
+    <main id="cardsContainer" class="cards-stack"></main>
+
+    <!-- Bảng các mã xăng dầu online tham chiếu (Chỉ hiển thị cho Admin) -->
+    <section id="adminRefSection" class="ref-section hidden" aria-label="Mã tham chiếu xăng dầu online">
+      <div class="ref-head">
+        <div>
+          <h2 class="ref-title">Mã xăng dầu online tham chiếu tính Platts</h2>
+          <div class="ref-sub">Tự động quy đổi về $/bbl · Kết hợp tính giá Xăng 92/95 & Dầu DO/FO</div>
+        </div>
+        <button type="button" onclick="syncPublicOilDemoApi()" class="mini-btn sky">Đồng bộ Online</button>
+      </div>
+      <div id="refFeedsGrid" class="ref-grid"></div>
+    </section>
+
+    <!-- Bảng Công thức, Cách tính Platts & Tham chiếu live theo thời gian thực (Chỉ hiển thị cho Admin) -->
+    <section id="adminFormulaSection" class="formula-section hidden" aria-label="Công thức và cách tính Platts theo thời gian thực">
+      <div class="ref-head" style="margin-bottom:4px;">
+        <div>
+          <h2 class="ref-title">Công thức & Cách tính Platts chuẩn theo thời gian thực</h2>
+          <div class="ref-sub">Diễn giải từng bước từ mốc chốt MOC 15:30 + biến động sàn kỳ hạn live</div>
+        </div>
+        <span id="formulaMocTag" class="formula-badge tabular-nums">Hệ số MOC ×1.00</span>
+      </div>
+
+      <table class="conv-table">
+        <thead>
+          <tr>
+            <th>Nguồn sàn / Chuẩn</th>
+            <th>Đơn vị gốc</th>
+            <th>Hệ số quy đổi về $/bbl</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Xăng RBOB (CME/NYMEX)</strong></td>
+            <td>USD / gallon</td>
+            <td><code>Giá_gal × 42</code> (1 thùng = 42 gal)</td>
+          </tr>
+          <tr>
+            <td><strong>London Gasoil (ICE)</strong></td>
+            <td>USD / tấn (MT)</td>
+            <td><code>Giá_tấn ÷ 7.45</code> (1 tấn DO ≈ 7.45 bbl)</td>
+          </tr>
+          <tr>
+            <td><strong>ULSD Diesel (NYMEX)</strong></td>
+            <td>USD / gallon</td>
+            <td><code>Giá_gal × 42</code> (tỷ trọng 25% rổ DO)</td>
+          </tr>
+          <tr>
+            <td><strong>Dầu WTI / Brent</strong></td>
+            <td>USD / thùng (bbl)</td>
+            <td><code>× 6.35</code> khi quy đổi sang <code>$/tấn</code> FO 180</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div id="liveFormulaBreakdown" class="formula-grid"></div>
+    </section>
+
+    <!-- Ngăn Khung giờ MOC -->
+    <section id="mocDrawer" class="drawer-box sky hidden">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title">Hệ thống tự động hệ số nhạy MOC (GMT+7)</h2>
+          <p class="drawer-sub">Tự động điều chỉnh độ nhạy theo 6 khung giờ Việt Nam</p>
+        </div>
+        <button type="button" onclick="closeAllDrawers()" class="mini-btn">Đóng</button>
+      </div>
+      <div id="mocTiersList"></div>
+      <p class="drawer-sub" style="margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9;">
+        * Thứ 7 & Chủ Nhật (giờ Việt Nam): Tự động đóng băng biến động thực tế để giữ nguyên giá chốt chiều Thứ Sáu (trừ khi bật <strong>● Đang Live</strong> mô phỏng).
+      </p>
+    </section>
+
+    <!-- Ngăn Diễn giải chi tiết phương pháp Platts MOC -->
+    <section id="formulaDrawer" class="drawer-box sky hidden">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title">Phương pháp định giá Platts Singapore MOC (15:30 VN)</h2>
+          <p class="drawer-sub">Cơ chế neo giá chốt phiên châu Á & nội suy thời gian thực</p>
+        </div>
+        <button type="button" onclick="closeAllDrawers()" class="mini-btn">Đóng</button>
+      </div>
+      <div style="font-size:12px;color:#334155;line-height:1.55;">
+        <p style="margin:0 0 8px;"><strong>1. Mốc neo chốt phiên (15:30 giờ VN / 16:30 giờ Singapore):</strong> Platts đánh giá giá giao dịch vật chất FOB Singapore trong cửa sổ <em>Market-on-Close (MOC)</em> từ 16:00–16:30 SGT (tức 15:00–15:30 giờ Việt Nam). Hệ thống khóa đồng thời giá Platts chốt phiên và giá các sàn kỳ hạn tại đúng thời điểm này.</p>
+        <p style="margin:0 0 8px;"><strong>2. Công thức nội suy thời gian thực ngoài giờ MOC:</strong><br/>
+        <code>Platts_Live = Platts_Chốt_15h30 + (Sàn_Live_bbl − Sàn_Khóa_15h30_bbl) × Hệ_số_MOC × Hệ_số_Phẩm_cấp</code></p>
+        <p style="margin:0 0 8px;"><strong>3. Hệ số phẩm cấp từng mặt hàng:</strong><br/>
+        • <strong>Xăng RON 92 (PGAEY00):</strong> Bám sát <code>0.98 × Δ_RBOB</code> (thấp hơn nhẹ độ nhạy octane).<br/>
+        • <strong>Xăng RON 95 (PGAEZ00):</strong> Bám sát <code>1.02 × Δ_RBOB</code> (phản ứng nhạy hơn do chênh lệch octane 95-92).<br/>
+        • <strong>Dầu DO 0,05%S (AAFEX00):</strong> Tính theo rổ <code>75% London Gasoil (÷7.45) + 25% ULSD (×42)</code>.<br/>
+        • <strong>Dầu DO 0,001%S (AAOVC00):</strong> Bám sát <code>1.01 × Δ_Gasoil_Rổ</code> và đối chiếu trực tiếp với <code>CS-SIN-GO10</code>.<br/>
+        • <strong>Dầu FO 180 CST (PUADV00):</strong> Quy đổi từ biến động dầu thô <code>Δ_WTI × 6.35</code> để ra đơn vị <code>$/tấn</code>.</p>
+        <p style="margin:0;"><strong>4. Quy đổi về giá cơ sở VNĐ/lít tham khảo:</strong><br/>
+        <code>VNĐ/lít = (Platts_Live_USD_bbl × Tỷ_giá_USD_VND) ÷ 158.987</code> (1 thùng dầu chuẩn = 158,987 lít).</p>
+      </div>
+    </section>
+
+    <!-- Ngăn Lịch sử chốt phiên -->
+    <section id="historyDrawer" class="drawer-box hidden">
+      <div class="drawer-head">
+        <div>
+          <h2 id="historyTitle" class="drawer-title">Lịch sử chốt phiên</h2>
+          <p class="drawer-sub">Lịch sử chốt MOC 15:30 giờ Việt Nam (tối đa 30 phiên)</p>
+        </div>
+        <button type="button" onclick="closeAllDrawers()" class="mini-btn">Đóng</button>
+      </div>
+      <div id="historyContent" class="scroll-box"></div>
+    </section>
+
+    <!-- Ngăn Bảng điều chỉnh của Admin -->
+    <section id="adminDrawer" class="drawer-box sky hidden">
+      <div class="drawer-head">
+        <h2 class="drawer-title" style="color:var(--sky-text);">Bảng điều chỉnh của Admin</h2>
+        <button type="button" onclick="closeAllDrawers()" class="mini-btn">Đóng</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" id="tabPriceBtn" onclick="switchAdminTab('priceTab')" class="admin-tab-btn active">1. Giá & Sàn</button>
+        <button type="button" id="tabUsersBtn" onclick="switchAdminTab('usersTab')" class="admin-tab-btn">2. Thành viên</button>
+        <button type="button" id="tabAdminMocBtn" onclick="switchAdminTab('adminMocTab')" class="admin-tab-btn">3. Khung MOC</button>
+      </div>
+
+      <!-- Tab 1: Điều chỉnh giá -->
+      <div id="panelPrices">
+        <div class="form-group">
+          <label class="form-lbl">Mã khóa OilPriceAPI Token (tùy chọn)</label>
+          <input id="inApiKey" type="password" placeholder="Dán mã API token OilPriceAPI..." class="input-sm" />
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="form-lbl">Chốt RON 92 (PGAEY00)</label>
+            <input id="inClose92" type="number" step="0.01" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">Chốt RON 95 (PGAEZ00)</label>
+            <input id="inClose95" type="number" step="0.01" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">Chốt DO .05%S (AAFEX00)</label>
+            <input id="inClose005" type="number" step="0.01" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">Chốt DO .001%S (AAOVC00)</label>
+            <input id="inClose001" type="number" step="0.01" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">Chốt FO 180 CST (PUADV00)</label>
+            <input id="inCloseFo180" type="number" step="0.01" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">Xăng RBOB ($/gal)</label>
+            <input id="inGasGal" type="number" step="0.0001" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">London Gasoil ($/tấn)</label>
+            <input id="inLgoMt" type="number" step="0.1" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">Dầu WTI USOIL ($/thùng)</label>
+            <input id="inUsoilBbl" type="number" step="0.01" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">Dầu Brent ($/thùng)</label>
+            <input id="inBrentBbl" type="number" step="0.01" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">Dầu ULSD Diesel ($/gal)</label>
+            <input id="inUlsdGal" type="number" step="0.0001" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">CS Gasoil 10ppm ($/thùng)</label>
+            <input id="inCsGo10" type="number" step="0.01" class="input-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="form-lbl">CS Xăng 95 Hàn Quốc ($/thùng)</label>
+            <input id="inCsGas95" type="number" step="0.01" class="input-sm tabular-nums" />
+          </div>
+        </div>
+
+        <button type="button" onclick="saveAdminPrices()" class="btn-submit" style="padding:10px;font-size:12px;">Lưu điều chỉnh giá</button>
+        <p id="statusMsg" class="drawer-sub" style="margin-top:8px;">T2–T6 tự khóa 15:30 VN; T7 & CN giữ nguyên giá chốt chiều Thứ Sáu.</p>
+      </div>
+
+      <!-- Tab 2: Quản lý thành viên -->
+      <div id="panelUsers" class="hidden">
+        <div id="usersList" class="scroll-box" style="margin-bottom:10px;"></div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:12px;font-weight:800;margin-bottom:8px;">Thêm tài khoản hoặc đổi mật khẩu</div>
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl">Tên hiển thị</label>
+              <input id="newDisplayName" type="text" placeholder="vd: Nhân viên 1" class="input-sm" />
+            </div>
+            <div>
+              <label class="form-lbl">Tên đăng nhập</label>
+              <input id="newUsername" type="text" autocapitalize="none" placeholder="vd: nhanvien1" class="input-sm" />
+            </div>
+            <div>
+              <label class="form-lbl">Mật khẩu mới</label>
+              <input id="newPassword" type="text" placeholder="Nhập mật khẩu" class="input-sm" />
+            </div>
+            <div>
+              <label class="form-lbl">Phân quyền</label>
+              <select id="newUserRole" class="input-sm">
+                <option value="member">Thành viên (Xem giá)</option>
+                <option value="admin">Admin (Toàn quyền)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" onclick="upsertMemberAccount()" class="btn-submit emerald" style="padding:10px;font-size:12px;">Thêm / Cập nhật tài khoản</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Khung giờ MOC -->
+      <div id="panelAdminMoc" class="hidden">
+        <div style="font-size:12px;font-weight:800;margin-bottom:8px;">Bảng hệ số nhạy MOC tự động theo giờ Việt Nam</div>
+        <div id="adminMocTiersList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DATA_KEY = "mk_platts_white_v11";
+    const USERS_KEY = "mk_platts_users_white_v11";
+    const REMEMBER_KEY = "mk_platts_remember_white_v11";
+    const SAVED_ACCOUNTS_KEY = "mk_platts_saved_accts_v11";
+    const VN_TZ = "Asia/Ho_Chi_Minh";
+
+    const memoryStorage = {};
+    let currentSessionUser = null;
+    let naturalLiveEnabled = true;
+    let nextSimStepMs = 0;
+    let lastSecTickMs = 0;
+
+    function safeSetItem(key, val) {
+      memoryStorage[key] = val;
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+    function safeGetItem(key) {
+      try {
+        const val = localStorage.getItem(key);
+        if (val !== null) return val;
+      } catch (_) {}
+      return memoryStorage[key] ?? null;
+    }
+    function safeRemoveItem(key) {
+      delete memoryStorage[key];
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+    function cloneObj(obj) {
+      return typeof structuredClone === "function" ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
+    }
+
+    // Thông báo nổi
+    let toastTimer = null;
+    function showToast(message, tone = "info") {
+      const banner = document.getElementById("toastBanner");
+      const inner = document.getElementById("toastInner");
+      const text = document.getElementById("toastText");
+      inner.className = `toast-box ${tone}`;
+      text.textContent = message;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 3200);
+    }
+    function hideToast() {
+      const banner = document.getElementById("toastBanner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    const BUILTIN_USERS = [
+      { username: "admin", password: "admin123", role: "admin", displayName: "Quản trị viên" },
+      { username: "thanhvien", password: "123456", role: "member", displayName: "Thành viên" }
+    ];
+
+    // Dữ liệu chốt phiên Platts Singapore 15h30 ngày 27/11/2026
+    const defaultMarketState = {
+      apiKey: "",
+      sessionDateLabel: "27/11/2026",
+      foDateLabel: "27/11/2026",
+      close1530: {
+        ron92: 90.78,
+        ron95: 94.37,
+        do005: 138.53,
+        do001: 139.11,
+        fo180: 577.18
+      },
+      proxies: {
+        gasolineGal: 2.2469,
+        lgoMt: 1032.05,
+        usoilBbl: 90.89,
+        brentBbl: 93.80,
+        ulsdGal: 3.2983,
+        csGo10Bbl: 139.11,
+        csGas95Bbl: 94.37
+      },
+      lockProxies: {
+        gasolineBbl: 2.2469 * 42,
+        gasoilBbl: 1032.05 / 7.45,
+        usoilBbl: 90.89,
+        brentBbl: 93.80,
+        ulsdBbl: 3.2983 * 42
+      },
+      lastLockedVnDate: null,
+      history: [
+        { date: "27/11/2026", ron92: 90.78, ron95: 94.37, do005: 138.53, do001: 139.11, fo180: 577.18 },
+        { date: "26/11/2026", ron92: 88.54, ron95: 91.72, do005: 135.24, do001: 135.82, fo180: 522.90 }
+      ]
+    };
+
+    let appState = loadMarketStateFromStorage();
+
+    const anchorProxies = {
+      gasolineGal: appState.proxies.gasolineGal,
+      lgoMt: appState.proxies.lgoMt,
+      usoilBbl: appState.proxies.usoilBbl,
+      brentBbl: appState.proxies.brentBbl,
+      ulsdGal: appState.proxies.ulsdGal
+    };
+
+    function loadMarketStateFromStorage() {
+      try {
+        const raw = safeGetItem(DATA_KEY);
+        if (!raw) return cloneObj(defaultMarketState);
+        const saved = JSON.parse(raw);
+        const mergedProxies = { ...defaultMarketState.proxies, ...saved.proxies };
+        const mergedLocks = {
+          gasolineBbl: mergedProxies.gasolineGal * 42,
+          gasoilBbl: mergedProxies.lgoMt / 7.45,
+          usoilBbl: mergedProxies.usoilBbl,
+          brentBbl: mergedProxies.brentBbl,
+          ulsdBbl: mergedProxies.ulsdGal * 42,
+          ...saved.lockProxies
+        };
+        return {
+          ...defaultMarketState,
+          ...saved,
+          close1530: { ...defaultMarketState.close1530, ...saved.close1530 },
+          proxies: mergedProxies,
+          lockProxies: mergedLocks,
+          history: Array.isArray(saved.history) && saved.history.length ? saved.history : defaultMarketState.history
+        };
+      } catch (_) {
+        return cloneObj(defaultMarketState);
+      }
+    }
+
+    function persistMarketState() {
+      safeSetItem(DATA_KEY, JSON.stringify(appState));
+    }
+
+    function getUsers() {
+      let stored = [];
+      try {
+        const raw = safeGetItem(USERS_KEY);
+        if (raw) stored = JSON.parse(raw);
+      } catch (_) {}
+
+      const merged = [...BUILTIN_USERS];
+      if (Array.isArray(stored)) {
+        stored.forEach(u => {
+          if (!u?.username || !u?.password) return;
+          const idx = merged.findIndex(x => x.username.toLowerCase() === u.username.toLowerCase());
+          if (idx >= 0) merged[idx] = { ...merged[idx], ...u };
+          else merged.push({ displayName: u.username, ...u });
+        });
+      }
+      return merged;
+    }
+
+    function saveUsers(list) {
+      safeSetItem(USERS_KEY, JSON.stringify(list));
+    }
+
+    function getSavedQuickAccounts() {
+      try {
+        const raw = safeGetItem(SAVED_ACCOUNTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function rememberAccountCredential(userObj) {
+      if (userObj.role === "admin") {
+        safeSetItem(REMEMBER_KEY, JSON.stringify({ username: userObj.username, password: "" }));
+        return;
+      }
+      safeSetItem(REMEMBER_KEY, JSON.stringify({
+        username: userObj.username,
+        password: userObj.password
+      }));
+      const list = getSavedQuickAccounts().filter(
+        a => a.username.toLowerCase() !== userObj.username.toLowerCase()
+      );
+      list.unshift({
+        username: userObj.username,
+        password: userObj.password,
+        role: userObj.role,
+        displayName: userObj.displayName || userObj.username
+      });
+      safeSetItem(SAVED_ACCOUNTS_KEY, JSON.stringify(list.slice(0, 6)));
+      renderSavedAccountChips();
+    }
+
+    function renderSavedAccountChips() {
+      const box = document.getElementById("savedAccountsBox");
+      const container = document.getElementById("savedAccountChips");
+      const customSaved = getSavedQuickAccounts().filter(
+        a => a.role !== "admin" && a.username.toLowerCase() !== "admin" && a.username.toLowerCase() !== "thanhvien"
+      );
+      if (!customSaved.length) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      container.innerHTML = customSaved.map(acc => `
+        <button type="button" onclick="quickLogin('${acc.username}', '${acc.password}')" class="chip-btn">
+          🔑 ${acc.displayName || acc.username}
+        </button>
+      `).join("");
+    }
+
+    function focusAdminLogin() {
+      switchAuthMode("login");
+      document.getElementById("loginUser").value = "admin";
+      const passInp = document.getElementById("loginPass");
+      passInp.value = "";
+      passInp.placeholder = "Nhập mật khẩu Admin (mặc định: admin123)";
+      passInp.focus();
+      const hint = document.getElementById("adminHintBanner");
+      if (hint) hint.classList.remove("hidden");
+      document.getElementById("loginError").textContent = "";
+    }
+
+    function toggleAdminPassSetup() {
+      const box = document.getElementById("adminPassSetupBox");
+      box.classList.toggle("hidden");
+      document.getElementById("adminPassSetupMsg").textContent = "";
+    }
+
+    function updateAdminPasswordFromLogin() {
+      const oldPass = document.getElementById("adminOldPass").value.trim();
+      const newPass = document.getElementById("adminNewPass").value.trim();
+      const confirmPass = document.getElementById("adminConfirmPass").value.trim();
+      const msgEl = document.getElementById("adminPassSetupMsg");
+
+      const users = getUsers();
+      const adminUser = users.find(u => u.username.toLowerCase() === "admin");
+      if (!adminUser || oldPass !== adminUser.password) {
+        msgEl.style.color = "var(--down)";
+        msgEl.textContent = "Mật khẩu Admin hiện tại không đúng.";
+        return;
+      }
+      if (newPass.length < 4) {
+        msgEl.style.color = "var(--down)";
+        msgEl.textContent = "Mật khẩu Admin mới phải từ 4 ký tự trở lên.";
+        return;
+      }
+      if (newPass !== confirmPass) {
+        msgEl.style.color = "var(--down)";
+        msgEl.textContent = "Xác nhận mật khẩu mới không khớp.";
+        return;
+      }
+
+      adminUser.password = newPass;
+      saveUsers(users);
+      safeRemoveItem(REMEMBER_KEY);
+
+      document.getElementById("adminOldPass").value = "";
+      document.getElementById("adminNewPass").value = "";
+      document.getElementById("adminConfirmPass").value = "";
+      document.getElementById("loginUser").value = "admin";
+      document.getElementById("loginPass").value = "";
+
+      msgEl.style.color = "var(--up)";
+      msgEl.textContent = "Đã cập nhật mật khẩu Admin thành công!";
+      showToast("Đã đổi mật khẩu Admin mới bảo mật.", "success");
+    }
+
+    // ================= XỬ LÝ ĐĂNG NHẬP & ĐĂNG KÝ =================
+    function switchAuthMode(mode) {
+      const loginPanel = document.getElementById("loginPanel");
+      const registerPanel = document.getElementById("registerPanel");
+      const btnLogin = document.getElementById("authTabLoginBtn");
+      const btnReg = document.getElementById("authTabRegisterBtn");
+
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("registerError").textContent = "";
+
+      if (mode === "login") {
+        loginPanel.classList.remove("hidden");
+        registerPanel.classList.add("hidden");
+        btnLogin.className = "seg-btn active";
+        btnReg.className = "seg-btn";
+      } else {
+        registerPanel.classList.remove("hidden");
+        loginPanel.classList.add("hidden");
+        btnReg.className = "seg-btn active";
+        btnLogin.className = "seg-btn";
+      }
+    }
+
+    function toggleInputVisibility(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (inp.type === "password") {
+        inp.type = "text";
+        btnEl.textContent = "Ẩn";
+      } else {
+        inp.type = "password";
+        btnEl.textContent = "Hiện";
+      }
+    }
+
+    function initAuth() {
+      try {
+        const rem = JSON.parse(safeGetItem(REMEMBER_KEY) || "null");
+        if (rem?.username) {
+          document.getElementById("loginUser").value = rem.username;
+          if (rem.username.toLowerCase() !== "admin" && rem.password) {
+            document.getElementById("loginPass").value = rem.password;
+          }
+          document.getElementById("rememberMe").checked = true;
+        }
+      } catch (_) {}
+      renderSavedAccountChips();
+    }
+
+    function quickLogin(user, pass) {
+      switchAuthMode("login");
+      document.getElementById("loginUser").value = user;
+      document.getElementById("loginPass").value = pass;
+      document.getElementById("rememberMe").checked = true;
+      attemptLogin(user, pass, true);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      attemptLogin(
+        document.getElementById("loginUser").value.trim(),
+        document.getElementById("loginPass").value.trim(),
+        document.getElementById("rememberMe").checked
+      );
+    }
+
+    function attemptLogin(username, password, remember) {
+      const errEl = document.getElementById("loginError");
+      const cleanUser = (username || "").trim().toLowerCase();
+      const cleanPass = (password || "").trim();
+      const users = getUsers();
+      let matched = users.find(
+        u => u.username.toLowerCase() === cleanUser && u.password === cleanPass
+      );
+
+      if (!matched && cleanUser === "admin" && cleanPass === "admin123") {
+        const storedUsers = safeGetItem(USERS_KEY);
+        if (!storedUsers) {
+          matched = BUILTIN_USERS[0];
+        }
+      }
+
+      if (!matched) {
+        errEl.textContent = cleanUser === "admin"
+          ? "Sai mật khẩu Admin (mặc định ban đầu là admin123, hoặc dùng mật khẩu bạn đã đổi)."
+          : "Sai tên đăng nhập hoặc mật khẩu.";
+        return;
+      }
+
+      errEl.textContent = "";
+      const hint = document.getElementById("adminHintBanner");
+      if (hint) hint.classList.add("hidden");
+      if (remember) {
+        rememberAccountCredential(matched);
+      } else {
+        safeRemoveItem(REMEMBER_KEY);
+      }
+
+      currentSessionUser = {
+        username: matched.username,
+        displayName: matched.displayName || matched.username,
+        role: matched.role
+      };
+      enterApp(currentSessionUser);
+      showToast(`Xin chào ${currentSessionUser.displayName} (${matched.role === "admin" ? "Quản trị viên" : "Thành viên"})`, "success");
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("registerError");
+      const displayName = document.getElementById("regDisplayName").value.trim();
+      const username = document.getElementById("regUsername").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value.trim();
+      const confirmPass = document.getElementById("regConfirm").value.trim();
+
+      if (username.length < 3) {
+        errEl.textContent = "Tên đăng nhập phải từ 3 ký tự trở lên.";
+        return;
+      }
+      if (/\s/.test(username)) {
+        errEl.textContent = "Tên đăng nhập không được chứa dấu cách.";
+        return;
+      }
+      if (password.length < 4) {
+        errEl.textContent = "Mật khẩu phải từ 4 ký tự trở lên.";
+        return;
+      }
+      if (password !== confirmPass) {
+        errEl.textContent = "Mật khẩu xác nhận không khớp.";
+        return;
+      }
+
+      const users = getUsers();
+      if (users.some(u => u.username.toLowerCase() === username)) {
+        errEl.textContent = `Tên đăng nhập "${username}" đã tồn tại.`;
+        return;
+      }
+
+      const newUser = {
+        username,
+        password,
+        role: "member",
+        displayName: displayName || username
+      };
+      users.push(newUser);
+      saveUsers(users);
+      rememberAccountCredential(newUser);
+
+      document.getElementById("loginUser").value = newUser.username;
+      document.getElementById("loginPass").value = newUser.password;
+      errEl.textContent = "";
+
+      currentSessionUser = {
+        username: newUser.username,
+        displayName: newUser.displayName,
+        role: "member"
+      };
+      enterApp(currentSessionUser);
+      showToast(`Đăng ký thành công! Đã lưu mật khẩu cho "${newUser.username}".`, "success");
+    }
+
+    function enterApp(user) {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+
+      document.getElementById("currentUserDisplay").textContent = user.displayName || user.username;
+      document.getElementById("currentRoleTag").textContent = user.role === "admin" ? "ADMIN" : "THÀNH VIÊN";
+
+      const isAdmin = user.role === "admin";
+      [
+        "btnMocSchedule",
+        "btnFormulaGuide",
+        "btnSyncApi",
+        "btnLock1530",
+        "btnOpenAdmin",
+        "mocStripBar",
+        "adminRefSection",
+        "adminFormulaSection"
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (isAdmin) el.classList.remove("hidden");
+        else el.classList.add("hidden");
+      });
+
+      naturalLiveEnabled = true;
+      nextSimStepMs = performance.now() + 2600;
+      updateLiveIndicatorUi();
+
+      buildCardsOnce();
+      syncAllCardsImmediate(true);
+      renderMocScheduleLists();
+    }
+
+    function logout() {
+      naturalLiveEnabled = false;
+      updateLiveIndicatorUi();
+      currentSessionUser = null;
+      closeAllDrawers();
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      renderSavedAccountChips();
+      showToast("Đã đăng xuất.", "info");
+    }
+
+    function updateLiveIndicatorUi() {
+      const btn = document.getElementById("btnToggleLive");
+      const pill = document.getElementById("liveStatusPill");
+      const dot = document.getElementById("statusDot");
+      if (naturalLiveEnabled) {
+        if (btn) {
+          btn.className = "mini-btn live-active";
+          btn.textContent = "● Đang Live";
+        }
+        if (pill) {
+          pill.className = "live-pill";
+          pill.textContent = "● ĐANG LIVE";
+        }
+        if (dot) dot.className = "dot live";
+      } else {
+        if (btn) {
+          btn.className = "mini-btn";
+          btn.textContent = "▶ Bật Live";
+        }
+        if (pill) {
+          pill.className = "live-pill paused";
+          pill.textContent = "❚❚ TẠM DỪNG";
+        }
+        if (dot) dot.className = "dot";
+      }
+    }
+
+    function toggleNaturalLive() {
+      naturalLiveEnabled = !naturalLiveEnabled;
+      updateLiveIndicatorUi();
+      if (naturalLiveEnabled) {
+        nextSimStepMs = performance.now() + 2200;
+        showToast("Đang chạy trực tiếp theo nhịp khớp lệnh sàn điện tử.", "success");
+      } else {
+        showToast("Đã tạm dừng cập nhật trực tiếp.", "info");
+      }
+      syncAllCardsImmediate(false);
+    }
+
+    // Nhịp nhảy giá chậm và tự nhiên như bảng lệnh sàn điện tử (6.5s - 11.5s)
+    function getNextNaturalDelayMs() {
+      return 6500 + Math.random() * 5000;
+    }
+
+    function stepNaturalExchangeTick() {
+      const pull = 0.14;
+      const moveGas = Math.random() < 0.65;
+      const moveOil = Math.random() < 0.65;
+
+      if (moveGas) {
+        appState.proxies.gasolineGal = Number((
+          appState.proxies.gasolineGal +
+          (anchorProxies.gasolineGal - appState.proxies.gasolineGal) * pull +
+          (Math.random() - 0.5) * 0.0016
+        ).toFixed(4));
+      }
+
+      if (moveOil) {
+        appState.proxies.lgoMt = Number((
+          appState.proxies.lgoMt +
+          (anchorProxies.lgoMt - appState.proxies.lgoMt) * pull +
+          (Math.random() - 0.5) * 0.55
+        ).toFixed(2));
+
+        appState.proxies.ulsdGal = Number((
+          appState.proxies.ulsdGal +
+          (anchorProxies.ulsdGal - appState.proxies.ulsdGal) * pull +
+          (Math.random() - 0.5) * 0.0022
+        ).toFixed(4));
+      }
+
+      if (Math.random() < 0.55) {
+        appState.proxies.brentBbl = Number((
+          appState.proxies.brentBbl +
+          (anchorProxies.brentBbl - appState.proxies.brentBbl) * pull +
+          (Math.random() - 0.5) * 0.07
+        ).toFixed(2));
+
+        appState.proxies.usoilBbl = Number((
+          appState.proxies.usoilBbl +
+          (anchorProxies.usoilBbl - appState.proxies.usoilBbl) * pull +
+          (Math.random() - 0.5) * 0.07
+        ).toFixed(2));
+      }
+    }
+
+    // ================= DANH MỤC MẶT HÀNG & KHUNG GIỜ MOC =================
+    const CARD_DEFS = [
+      { key: "ron92", title: "Xăng RON 92 FOB Singapore", code: "PGAEY00", unit: "$/thùng" },
+      { key: "ron95", title: "Xăng RON 95 FOB Singapore", code: "PGAEZ00", unit: "$/thùng" },
+      { key: "do005", title: "Dầu DO 0,05%S (500ppm) FOB Singapore", code: "AAFEX00", unit: "$/thùng" },
+      { key: "do001", title: "Dầu DO 0,001%S (10ppm) FOB Singapore", code: "AAOVC00", unit: "$/thùng" },
+      { key: "fo180", title: "Dầu FO 180 CST 3,5%S FOB Singapore", code: "PUADV00", unit: "$/tấn" }
+    ];
+
+    const MOC_TIERS = [
+      { id: "t1", startMins: 0, endMins: 8 * 60 + 30, windowLabel: "00:00 – 08:30", multiplier: 1.02, shortTitle: "Chốt Mỹ & Mở cửa Á", desc: "Nhịp chốt phiên Mỹ và mở cửa đầu ngày châu Á." },
+      { id: "t2", startMins: 8 * 60 + 30, endMins: 14 * 60 + 30, windowLabel: "08:30 – 14:30", multiplier: 1.00, shortTitle: "Phiên châu Á ổn định", desc: "Phiên châu Á ổn định, chạy sát 1:1 theo sàn kỳ hạn." },
+      { id: "t3", startMins: 14 * 60 + 30, endMins: 15 * 60, windowLabel: "14:30 – 15:00", multiplier: 1.05, shortTitle: "Tiền cửa sổ MOC", desc: "Thanh khoản bắt đầu dồn về Singapore." },
+      { id: "t4", startMins: 15 * 60, endMins: 15 * 60 + 30, windowLabel: "15:00 – 15:30", multiplier: 1.10, shortTitle: "Cao điểm MOC SGP", desc: "Cao điểm khớp lệnh MOC Singapore (16:00 – 16:30 giờ Singapore)." },
+      { id: "t5", startMins: 15 * 60 + 30, endMins: 20 * 60, windowLabel: "15:30 – 20:00", multiplier: 1.00, shortTitle: "Tham chiếu chiều Âu", desc: "Sau giờ chốt phiên 15:30, chuyển sang tham chiếu phiên chiều Âu." },
+      { id: "t6", startMins: 20 * 60, endMins: 24 * 60, windowLabel: "20:00 – 24:00", multiplier: 1.04, shortTitle: "Phiên Mỹ mở cửa", desc: "Phiên Mỹ mở cửa, biên độ phản ứng nhanh theo thanh khoản tối." }
+    ];
+
+    const REF_DEFS = [
+      { key: "brent", code: "BRENT_CRUDE", src: "Dầu thô quốc tế", name: "Dầu thô Brent ($/thùng)" },
+      { key: "rbob", code: "GASOLINE_RBOB", src: "Sàn kỳ hạn Mỹ", name: "Xăng RBOB (Tham chiếu 92/95)" },
+      { key: "lgo", code: "LONDONGAS", src: "Sàn ICE London", name: "London Gasoil (Tham chiếu DO)" },
+      { key: "ulsd", code: "ULSD_DIESEL", src: "Sàn kỳ hạn Mỹ", name: "ULSD Diesel (Tham chiếu DO)" },
+      { key: "usoil", code: "WTI_USOIL", src: "Dầu thô Mỹ", name: "Dầu WTI (Tham chiếu FO 180)" },
+      { key: "csGo10", code: "CS-SIN-GO10", src: "CommodityScope", name: "Gasoil 10ppm FOB Singapore" }
+    ];
+
+    const cardDomCache = {};
+    const refDomCache = {};
+    const tweenState = {};
+
+    function getVnNow(d = new Date()) {
+      const fmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone: VN_TZ,
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hour12: false
+      });
+      const m = Object.fromEntries(fmt.formatToParts(d).map(p => [p.type, p.value]));
+      const dayOfWeek = new Date(`${m.year}-${m.month}-${m.day}T00:00:00Z`).getUTCDay();
+      const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+      return {
+        dateStr: `${m.day}/${m.month}/${m.year}`,
+        timeStr: `${m.hour}:${m.minute}:${m.second}`,
+        dayName: days[dayOfWeek],
+        hour: Number(m.hour),
+        minute: Number(m.minute),
+        isWeekend: dayOfWeek === 0 || dayOfWeek === 6
+      };
+    }
+
+    function getActiveMocTier(hour, minute) {
+      const mins = hour * 60 + minute;
+      return MOC_TIERS.find(t => mins >= t.startMins && mins < t.endMins) || MOC_TIERS[0];
+    }
+
+    function renderMocScheduleLists() {
+      const vn = getVnNow();
+      const active = getActiveMocTier(vn.hour, vn.minute);
+      const html = MOC_TIERS.map(t => {
+        const isAct = t.id === active.id;
+        return `
+          <div class="tier-item ${isAct ? "active" : ""}">
+            <div class="tier-top">
+              <div>
+                <strong>${t.windowLabel}</strong> · <span>${t.shortTitle}</span>
+                ${isAct ? `<span class="tier-tag" style="margin-left:6px;">ĐANG ÁP DỤNG</span>` : ""}
+              </div>
+              <span class="tier-mult tabular-nums">×${t.multiplier.toFixed(2)}</span>
+            </div>
+            <p class="tier-desc">${t.desc}</p>
+          </div>
+        `;
+      }).join("");
+
+      const el1 = document.getElementById("mocTiersList");
+      const el2 = document.getElementById("adminMocTiersList");
+      if (el1) el1.innerHTML = html;
+      if (el2) el2.innerHTML = html;
+    }
+
+    function buildCardsOnce() {
+      const container = document.getElementById("cardsContainer");
+      if (Object.keys(cardDomCache).length === CARD_DEFS.length) return;
+
+      container.innerHTML = CARD_DEFS.map(def => `
+        <article id="card_${def.key}" class="quote-card">
+          <div class="q-left">
+            <h2 class="q-title">${def.title}</h2>
+            <p id="meta_${def.key}" class="q-meta">${def.code} - -- - ${def.unit}</p>
+          </div>
+          <div class="q-right">
+            <div class="q-nums tabular-nums">
+              <div id="price_${def.key}" class="q-price">$--.--</div>
+              <div class="q-sub">
+                <span id="delta_${def.key}" class="q-delta">0.00</span>
+                <span id="pill_${def.key}" class="q-pill flat">0.00</span>
+              </div>
+            </div>
+            <div class="q-actions">
+              <button type="button" title="Xem lịch sử" onclick="openHistory('${def.key}', '${def.title}')" class="hist-trigger">⟲</button>
+              <span>⋮</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      CARD_DEFS.forEach(def => {
+        cardDomCache[def.key] = {
+          card: document.getElementById(`card_${def.key}`),
+          meta: document.getElementById(`meta_${def.key}`),
+          price: document.getElementById(`price_${def.key}`),
+          delta: document.getElementById(`delta_${def.key}`),
+          pill: document.getElementById(`pill_${def.key}`)
+        };
+      });
+    }
+
+    function setCardTargetPrice(key, targetPrice, instant = false) {
+      const dom = cardDomCache[key];
+      if (!dom) return;
+      const now = performance.now();
+      const prev = tweenState[key]?.current ?? targetPrice;
+      if (instant || Math.abs(targetPrice - prev) < 0.001) {
+        tweenState[key] = { start: targetPrice, current: targetPrice, target: targetPrice, startTime: now, duration: 0 };
+        dom.price.textContent = `$${targetPrice.toFixed(2)}`;
+      } else {
+        tweenState[key] = { start: prev, current: prev, target: targetPrice, startTime: now, duration: 1100 };
+      }
+    }
+
+    function computeValues(vn) {
+      const activeTier = getActiveMocTier(vn.hour, vn.minute);
+      const freeze = vn.isWeekend && !naturalLiveEnabled;
+      const mult = freeze ? 0 : activeTier.multiplier;
+
+      const rbobBbl = appState.proxies.gasolineGal * 42;
+      const lgoBbl = appState.proxies.lgoMt / 7.45;
+      const ulsdBbl = appState.proxies.ulsdGal * 42;
+      const blendGoBbl = lgoBbl * 0.75 + ulsdBbl * 0.25;
+      const lockGoBbl = appState.lockProxies.gasoilBbl * 0.75 + (appState.lockProxies.ulsdBbl || ulsdBbl) * 0.25;
+
+      const dGas = (rbobBbl - appState.lockProxies.gasolineBbl) * mult;
+      const dGo = (blendGoBbl - lockGoBbl) * mult;
+      const dFoBbl = (appState.proxies.usoilBbl - appState.lockProxies.usoilBbl) * mult;
+
+      const prices = {
+        ron92: Number((appState.close1530.ron92 + dGas * 0.98).toFixed(2)),
+        ron95: Number((appState.close1530.ron95 + dGas * 1.02).toFixed(2)),
+        do005: Number((appState.close1530.do005 + dGo).toFixed(2)),
+        do001: Number((appState.close1530.do001 + dGo * 1.01).toFixed(2)),
+        fo180: Number((appState.close1530.fo180 + dFoBbl * 6.35).toFixed(2))
+      };
+
+      const deltas = {};
+      const pcts = {};
+      CARD_DEFS.forEach(def => {
+        const base = appState.close1530[def.key] || 1;
+        const diff = Number((prices[def.key] - base).toFixed(2));
+        deltas[def.key] = diff;
+        pcts[def.key] = Number(((diff / base) * 100).toFixed(2));
+      });
+
+      const refSnapshot = {
+        brent: { bbl: appState.proxies.brentBbl, raw: `$${appState.proxies.brentBbl.toFixed(2)}/thùng`, diff: appState.proxies.brentBbl - appState.lockProxies.brentBbl },
+        rbob: { bbl: rbobBbl, raw: `$${appState.proxies.gasolineGal.toFixed(4)}/gal`, diff: rbobBbl - appState.lockProxies.gasolineBbl },
+        lgo: { bbl: lgoBbl, raw: `$${appState.proxies.lgoMt.toFixed(1)}/tấn`, diff: lgoBbl - appState.lockProxies.gasoilBbl },
+        ulsd: { bbl: ulsdBbl, raw: `$${appState.proxies.ulsdGal.toFixed(4)}/gal`, diff: ulsdBbl - (appState.lockProxies.ulsdBbl || ulsdBbl) },
+        usoil: { bbl: appState.proxies.usoilBbl, raw: `$${appState.proxies.usoilBbl.toFixed(2)}/thùng`, diff: appState.proxies.usoilBbl - appState.lockProxies.usoilBbl },
+        csGo10: { bbl: appState.proxies.csGo10Bbl, raw: "FOB Singapore", diff: prices.do001 - appState.proxies.csGo10Bbl }
+      };
+
+      const formulaMeta = {
+        mult,
+        rbobBbl,
+        lockRbobBbl: appState.lockProxies.gasolineBbl,
+        dGasRaw: rbobBbl - appState.lockProxies.gasolineBbl,
+        lgoBbl,
+        ulsdBbl,
+        blendGoBbl,
+        lockGoBbl,
+        dGoRaw: blendGoBbl - lockGoBbl,
+        usoilBbl: appState.proxies.usoilBbl,
+        lockUsoilBbl: appState.lockProxies.usoilBbl,
+        dFoRaw: appState.proxies.usoilBbl - appState.lockProxies.usoilBbl
+      };
+
+      return { prices, deltas, pcts, activeTier, freeze, refSnapshot, formulaMeta };
+    }
+
+    function renderLiveFormulaBreakdown(prices, formulaMeta) {
+      const container = document.getElementById("liveFormulaBreakdown");
+      const tag = document.getElementById("formulaMocTag");
+      if (!container) return;
+
+      if (tag) tag.textContent = `Hệ số MOC ×${formulaMeta.mult.toFixed(2)}`;
+
+      const fmtSign = n => `${n >= 0 ? "+" : ""}${n.toFixed(2)}`;
+      const rows = [
+        {
+          title: "1. Xăng RON 92 (PGAEY00) & RON 95 (PGAEZ00)",
+          badge: "RBOB × 42",
+          eq: "RON92 = Chốt_92 + (RBOB_bbl − Khóa_15h30) × MOC × 0.98 | RON95 = Chốt_95 + Δ × 1.02",
+          calc: `RBOB hiện tại: <strong>$${formulaMeta.rbobBbl.toFixed(2)}</strong> (Khóa 15:30: $${formulaMeta.lockRbobBbl.toFixed(2)} → Δ = <strong>${fmtSign(formulaMeta.dGasRaw)}</strong> $/bbl)<br/>` +
+                `• RON 92: $${appState.close1530.ron92.toFixed(2)} + (${fmtSign(formulaMeta.dGasRaw)} × ${formulaMeta.mult.toFixed(2)} × 0.98) = <strong>$${prices.ron92.toFixed(2)}/thùng</strong><br/>` +
+                `• RON 95: $${appState.close1530.ron95.toFixed(2)} + (${fmtSign(formulaMeta.dGasRaw)} × ${formulaMeta.mult.toFixed(2)} × 1.02) = <strong>$${prices.ron95.toFixed(2)}/thùng</strong>`,
+          note: "Chênh lệch phẩm cấp RON 95 − RON 92 hiện tại: +" + (prices.ron95 - prices.ron92).toFixed(2) + " $/thùng."
+        },
+        {
+          title: "2. Dầu DO 0,05%S 500ppm (AAFEX00) & DO 10ppm (AAOVC00)",
+          badge: "75% LGO + 25% ULSD",
+          eq: "Rổ_DO = 0.75×(LGO÷7.45) + 0.25×(ULSD×42) | DO_0.05 = Chốt + Δ_DO×MOC | DO_10ppm = Chốt + Δ_DO×MOC×1.01",
+          calc: `Rổ DO live: <strong>$${formulaMeta.blendGoBbl.toFixed(2)}</strong> [LGO $${formulaMeta.lgoBbl.toFixed(2)} | ULSD $${formulaMeta.ulsdBbl.toFixed(2)}] (Khóa 15:30: $${formulaMeta.lockGoBbl.toFixed(2)} → Δ = <strong>${fmtSign(formulaMeta.dGoRaw)}</strong> $/bbl)<br/>` +
+                `• DO 0,05%S: $${appState.close1530.do005.toFixed(2)} + (${fmtSign(formulaMeta.dGoRaw)} × ${formulaMeta.mult.toFixed(2)}) = <strong>$${prices.do005.toFixed(2)}/thùng</strong><br/>` +
+                `• DO 0,001%S (10ppm): $${appState.close1530.do001.toFixed(2)} + (${fmtSign(formulaMeta.dGoRaw)} × ${formulaMeta.mult.toFixed(2)} × 1.01) = <strong>$${prices.do001.toFixed(2)}/thùng</strong>`,
+          note: `Đối chiếu trực tiếp mốc CommodityScope CS-SIN-GO10: $${appState.proxies.csGo10Bbl.toFixed(2)}/thùng.`
+        },
+        {
+          title: "3. Dầu Mazut FO 180 CST 3,5%S (PUADV00)",
+          badge: "WTI × 6.35 ($/tấn)",
+          eq: "FO180_tấn = Chốt_FO180 + (WTI_live − WTI_15h30) × MOC × 6.35",
+          calc: `WTI live: <strong>$${formulaMeta.usoilBbl.toFixed(2)}</strong> (Khóa 15:30: $${formulaMeta.lockUsoilBbl.toFixed(2)} → Δ = <strong>${fmtSign(formulaMeta.dFoRaw)}</strong> $/bbl)<br/>` +
+                `• FO 180 CST: $${appState.close1530.fo180.toFixed(2)} + (${fmtSign(formulaMeta.dFoRaw)} × ${formulaMeta.mult.toFixed(2)} × 6.35) = <strong>$${prices.fo180.toFixed(2)}/tấn</strong>`,
+          note: "Hệ số 6.35 quy đổi chênh lệch dầu nhiên liệu nặng từ USD/thùng sang USD/tấn."
+        }
+      ];
+
+      container.innerHTML = rows.map(r => `
+        <div class="formula-card">
+          <div class="formula-card-head">
+            <span>${r.title}</span>
+            <span class="formula-badge tabular-nums">${r.badge}</span>
+          </div>
+          <div class="formula-eq">${r.eq}</div>
+          <div class="formula-live-calc tabular-nums">${r.calc}</div>
+          <div class="formula-note">${r.note}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderReferenceFeedsGrid(refSnapshot) {
+      const grid = document.getElementById("refFeedsGrid");
+      if (!grid) return;
+
+      if (Object.keys(refDomCache).length !== REF_DEFS.length) {
+        grid.innerHTML = REF_DEFS.map(r => `
+          <div id="ref_${r.key}" class="ref-item">
+            <div class="ref-top">
+              <span>${r.code}</span>
+              <span class="ref-src">${r.src}</span>
+            </div>
+            <div class="ref-name">${r.name}</div>
+            <div class="ref-nums tabular-nums">
+              <span id="ref_bbl_${r.key}" class="ref-bbl">$--.--</span>
+              <span id="ref_raw_${r.key}" class="ref-raw">--</span>
+            </div>
+            <div id="ref_delta_${r.key}" class="ref-delta flat tabular-nums">0.00</div>
+          </div>
+        `).join("");
+
+        REF_DEFS.forEach(r => {
+          refDomCache[r.key] = {
+            box: document.getElementById(`ref_${r.key}`),
+            bbl: document.getElementById(`ref_bbl_${r.key}`),
+            raw: document.getElementById(`ref_raw_${r.key}`),
+            delta: document.getElementById(`ref_delta_${r.key}`)
+          };
+        });
+      }
+
+      REF_DEFS.forEach(r => {
+        const d = refSnapshot[r.key];
+        const dom = refDomCache[r.key];
+        if (!d || !dom) return;
+
+        const isUp = d.diff > 0.004;
+        const isDown = d.diff < -0.004;
+        const sign = isUp ? "+" : "";
+
+        dom.box.className = `ref-item ${isUp ? "up" : isDown ? "down" : ""}`;
+        dom.bbl.textContent = `$${d.bbl.toFixed(2)}`;
+        dom.raw.textContent = d.raw;
+        dom.delta.textContent = `${sign}${d.diff.toFixed(2)} $/thùng`;
+        dom.delta.className = `ref-delta tabular-nums ${isUp ? "up" : isDown ? "down" : "flat"}`;
+      });
+    }
+
+    let lastRenderedTierId = null;
+
+    function syncAllCardsImmediate(instant = true) {
+      if (!currentSessionUser) return;
+      const vn = getVnNow();
+      const { prices, deltas, pcts, activeTier, freeze, refSnapshot, formulaMeta } = computeValues(vn);
+
+      document.getElementById("vnClock").textContent = `${vn.dayName}, ${vn.dateStr} · ${vn.timeStr} (GMT+7)`;
+
+      const badge = document.getElementById("mocActiveBadge");
+      const bannerText = document.getElementById("sessionBannerText");
+      const shortWin = document.getElementById("mocShortWindow");
+      const dot = document.getElementById("statusDot");
+
+      badge.textContent = `MOC ×${activeTier.multiplier.toFixed(2)}`;
+      shortWin.textContent = activeTier.windowLabel;
+
+      if (freeze) {
+        dot.className = "dot";
+        badge.className = "moc-badge weekend tabular-nums";
+        bannerText.className = "moc-desc weekend";
+        bannerText.textContent = `T7/CN · Giữ chốt T6 (${activeTier.shortTitle})`;
+      } else {
+        dot.className = naturalLiveEnabled ? "dot live" : "dot sky";
+        badge.className = "moc-badge tabular-nums";
+        bannerText.className = "moc-desc";
+        bannerText.textContent = activeTier.shortTitle;
+      }
+
+      if (lastRenderedTierId !== activeTier.id) {
+        lastRenderedTierId = activeTier.id;
+        renderMocScheduleLists();
+      }
+
+      for (let i = 0; i < CARD_DEFS.length; i++) {
+        const def = CARD_DEFS[i];
+        const dom = cardDomCache[def.key];
+        if (!dom) continue;
+
+        const price = prices[def.key];
+        const delta = deltas[def.key];
+        const pct = pcts[def.key];
+        const dateLabel = def.key === "fo180" ? appState.foDateLabel : appState.sessionDateLabel;
+
+        dom.meta.textContent = `${def.code} - ${dateLabel} - ${def.unit}`;
+        setCardTargetPrice(def.key, price, instant);
+
+        const isUp = delta > 0.004;
+        const isDown = delta < -0.004;
+        const sign = isUp ? "+" : "";
+
+        dom.card.className = `quote-card ${isUp ? "card-up" : isDown ? "card-down" : ""}`;
+        dom.delta.textContent = `${sign}${delta.toFixed(2)}`;
+        dom.delta.className = `q-delta ${isUp ? "up" : isDown ? "down" : ""}`;
+
+        // Ô nền xanh/đỏ chữ trắng hiển thị số % tăng/giảm (không kèm ký hiệu %)
+        dom.pill.textContent = `${Math.abs(pct).toFixed(2)}`;
+        dom.pill.className = `q-pill ${isUp ? "up" : isDown ? "down" : "flat"}`;
+      }
+
+      renderReferenceFeedsGrid(refSnapshot);
+      if (isCurrentAdmin()) {
+        renderLiveFormulaBreakdown(prices, formulaMeta);
+      }
+    }
+
+    function masterLoop(now) {
+      if (currentSessionUser) {
+        for (let i = 0; i < CARD_DEFS.length; i++) {
+          const k = CARD_DEFS[i].key;
+          const tw = tweenState[k];
+          if (tw && tw.duration > 0 && tw.current !== tw.target) {
+            const p = Math.min((now - tw.startTime) / tw.duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            tw.current = tw.start + (tw.target - tw.start) * eased;
+            const dom = cardDomCache[k];
+            if (dom) dom.price.textContent = `$${tw.current.toFixed(2)}`;
+            if (p >= 1) tw.current = tw.target;
+          }
+        }
+
+        if (naturalLiveEnabled && now >= nextSimStepMs) {
+          nextSimStepMs = now + getNextNaturalDelayMs();
+          stepNaturalExchangeTick();
+          syncAllCardsImmediate(false);
+        }
+
+        if (now - lastSecTickMs >= 1000) {
+          lastSecTickMs = now;
+          const vn = getVnNow();
+          document.getElementById("vnClock").textContent = `${vn.dayName}, ${vn.dateStr} · ${vn.timeStr} (GMT+7)`;
+          if (!vn.isWeekend && vn.hour === 15 && vn.minute === 30 && appState.lastLockedVnDate !== vn.dateStr) {
+            manualLock1530(true);
+          }
+        }
+      }
+      requestAnimationFrame(masterLoop);
+    }
+
+    // ================= NGĂN MỞ RỘNG & QUẢN TRỊ ADMIN =================
+    function isCurrentAdmin() {
+      return currentSessionUser?.role === "admin";
+    }
+
+    function closeAllDrawers() {
+      document.getElementById("mocDrawer").classList.add("hidden");
+      document.getElementById("formulaDrawer").classList.add("hidden");
+      document.getElementById("historyDrawer").classList.add("hidden");
+      document.getElementById("adminDrawer").classList.add("hidden");
+    }
+
+    function toggleDrawer(id) {
+      if ((id === "adminDrawer" || id === "mocDrawer" || id === "formulaDrawer") && !isCurrentAdmin()) return;
+      const drawer = document.getElementById(id);
+      const isHidden = drawer.classList.contains("hidden");
+      closeAllDrawers();
+      if (isHidden) {
+        drawer.classList.remove("hidden");
+        if (id === "mocDrawer") renderMocScheduleLists();
+        if (id === "adminDrawer") {
+          fillAdminPriceInputs();
+          renderUsersList();
+          renderMocScheduleLists();
+        }
+        drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function openHistory(key, title) {
+      document.getElementById("historyTitle").textContent = title;
+      document.getElementById("historyContent").innerHTML = appState.history.map(row => `
+        <div class="list-row">
+          <span style="color:#475569;font-weight:500;">${row.date}</span>
+          <strong class="tabular-nums">$${Number(row[key] ?? 0).toFixed(2)}</strong>
+        </div>
+      `).join("");
+      closeAllDrawers();
+      const drawer = document.getElementById("historyDrawer");
+      drawer.classList.remove("hidden");
+      drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function switchAdminTab(tabId) {
+      const tabs = [
+        { id: "priceTab", panel: "panelPrices", btn: "tabPriceBtn" },
+        { id: "usersTab", panel: "panelUsers", btn: "tabUsersBtn" },
+        { id: "adminMocTab", panel: "panelAdminMoc", btn: "tabAdminMocBtn" }
+      ];
+      tabs.forEach(t => {
+        const panelEl = document.getElementById(t.panel);
+        const btnEl = document.getElementById(t.btn);
+        if (t.id === tabId) {
+          panelEl.classList.remove("hidden");
+          btnEl.className = "admin-tab-btn active";
+        } else {
+          panelEl.classList.add("hidden");
+          btnEl.className = "admin-tab-btn";
+        }
+      });
+      if (tabId === "usersTab") renderUsersList();
+      if (tabId === "adminMocTab") renderMocScheduleLists();
+    }
+
+    function fillAdminPriceInputs() {
+      document.getElementById("inApiKey").value = appState.apiKey || "";
+      document.getElementById("inClose92").value = appState.close1530.ron92;
+      document.getElementById("inClose95").value = appState.close1530.ron95;
+      document.getElementById("inClose005").value = appState.close1530.do005;
+      document.getElementById("inClose001").value = appState.close1530.do001;
+      document.getElementById("inCloseFo180").value = appState.close1530.fo180;
+      document.getElementById("inGasGal").value = appState.proxies.gasolineGal;
+      document.getElementById("inLgoMt").value = appState.proxies.lgoMt;
+      document.getElementById("inUsoilBbl").value = appState.proxies.usoilBbl;
+      document.getElementById("inBrentBbl").value = appState.proxies.brentBbl;
+      document.getElementById("inUlsdGal").value = appState.proxies.ulsdGal;
+      document.getElementById("inCsGo10").value = appState.proxies.csGo10Bbl;
+      document.getElementById("inCsGas95").value = appState.proxies.csGas95Bbl;
+    }
+
+    function saveAdminPrices() {
+      if (!isCurrentAdmin()) return;
+      appState.apiKey = document.getElementById("inApiKey").value.trim();
+      appState.close1530.ron92 = Number(document.getElementById("inClose92").value) || appState.close1530.ron92;
+      appState.close1530.ron95 = Number(document.getElementById("inClose95").value) || appState.close1530.ron95;
+      appState.close1530.do005 = Number(document.getElementById("inClose005").value) || appState.close1530.do005;
+      appState.close1530.do001 = Number(document.getElementById("inClose001").value) || appState.close1530.do001;
+      appState.close1530.fo180 = Number(document.getElementById("inCloseFo180").value) || appState.close1530.fo180;
+
+      const gas = Number(document.getElementById("inGasGal").value) || appState.proxies.gasolineGal;
+      const lgo = Number(document.getElementById("inLgoMt").value) || appState.proxies.lgoMt;
+      const oil = Number(document.getElementById("inUsoilBbl").value) || appState.proxies.usoilBbl;
+      const brent = Number(document.getElementById("inBrentBbl").value) || appState.proxies.brentBbl;
+      const ulsd = Number(document.getElementById("inUlsdGal").value) || appState.proxies.ulsdGal;
+      const csGo10 = Number(document.getElementById("inCsGo10").value) || appState.proxies.csGo10Bbl;
+      const csGas95 = Number(document.getElementById("inCsGas95").value) || appState.proxies.csGas95Bbl;
+
+      appState.proxies.gasolineGal = gas;
+      appState.proxies.lgoMt = lgo;
+      appState.proxies.usoilBbl = oil;
+      appState.proxies.brentBbl = brent;
+      appState.proxies.ulsdGal = ulsd;
+      appState.proxies.csGo10Bbl = csGo10;
+      appState.proxies.csGas95Bbl = csGas95;
+
+      anchorProxies.gasolineGal = gas;
+      anchorProxies.lgoMt = lgo;
+      anchorProxies.usoilBbl = oil;
+      anchorProxies.brentBbl = brent;
+      anchorProxies.ulsdGal = ulsd;
+
+      persistMarketState();
+      syncAllCardsImmediate(true);
+      closeAllDrawers();
+      showToast("Đã lưu điều chỉnh giá & cập nhật bảng.", "success");
+    }
+
+    function renderUsersList() {
+      document.getElementById("usersList").innerHTML = getUsers().map(u => `
+        <div class="list-row">
+          <div style="min-width:0;padding-right:8px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <strong>${u.displayName || u.username}</strong>
+              <span class="role-badge">${u.role === "admin" ? "ADMIN" : "THÀNH VIÊN"}</span>
+            </div>
+            <div style="font-size:11px;color:#64748b;margin-top:2px;">Tài khoản: <strong>${u.username}</strong> · Mật khẩu: <code>${u.role === "admin" ? "••••••••" : u.password}</code></div>
+          </div>
+          ${u.username !== "admin"
+            ? `<button type="button" onclick="deleteMember('${u.username}')" class="mini-btn danger">Xóa</button>`
+            : `<span style="font-size:10px;color:#94a3b8;font-weight:700;">Gốc</span>`}
+        </div>
+      `).join("");
+    }
+
+    function upsertMemberAccount() {
+      if (!isCurrentAdmin()) return;
+      const displayName = document.getElementById("newDisplayName").value.trim();
+      const username = document.getElementById("newUsername").value.trim().toLowerCase();
+      const password = document.getElementById("newPassword").value.trim();
+      const role = document.getElementById("newUserRole").value;
+      if (!username || !password) {
+        showToast("Nhập đủ tên đăng nhập và mật khẩu.", "warn");
+        return;
+      }
+
+      const users = getUsers();
+      const idx = users.findIndex(u => u.username.toLowerCase() === username);
+      if (idx >= 0) {
+        users[idx].password = password;
+        if (displayName) users[idx].displayName = displayName;
+        users[idx].role = username === "admin" ? "admin" : role;
+        showToast(`Đã cập nhật tài khoản "${users[idx].username}".`, "success");
+      } else {
+        users.push({ username, password, role, displayName: displayName || username });
+        showToast(`Đã thêm thành viên "${username}".`, "success");
+      }
+
+      saveUsers(users);
+      document.getElementById("newDisplayName").value = "";
+      document.getElementById("newUsername").value = "";
+      document.getElementById("newPassword").value = "";
+      renderUsersList();
+    }
+
+    function deleteMember(username) {
+      if (!isCurrentAdmin() || username === "admin") return;
+      saveUsers(getUsers().filter(u => u.username !== username));
+      renderUsersList();
+      showToast(`Đã xóa tài khoản "${username}".`, "info");
+    }
+
+    function manualLock1530(isAuto = false) {
+      if (!isAuto && !isCurrentAdmin()) return;
+      const vn = getVnNow();
+      const msgEl = document.getElementById("statusMsg");
+      if (vn.isWeekend) {
+        const msg = "Thứ 7 & Chủ Nhật: bỏ qua khóa mốc mới, giữ nguyên giá chốt chiều Thứ Sáu.";
+        if (!isAuto) {
+          if (msgEl) msgEl.textContent = msg;
+          showToast(msg, "warn");
+        }
+        return;
+      }
+
+      const { prices } = computeValues(vn);
+      appState.close1530 = { ...prices };
+      appState.lockProxies = {
+        gasolineBbl: appState.proxies.gasolineGal * 42,
+        gasoilBbl: appState.proxies.lgoMt / 7.45,
+        usoilBbl: appState.proxies.usoilBbl,
+        brentBbl: appState.proxies.brentBbl,
+        ulsdBbl: appState.proxies.ulsdGal * 42
+      };
+      anchorProxies.gasolineGal = appState.proxies.gasolineGal;
+      anchorProxies.lgoMt = appState.proxies.lgoMt;
+      anchorProxies.usoilBbl = appState.proxies.usoilBbl;
+      anchorProxies.brentBbl = appState.proxies.brentBbl;
+      anchorProxies.ulsdGal = appState.proxies.ulsdGal;
+
+      appState.sessionDateLabel = vn.dateStr;
+      appState.foDateLabel = vn.dateStr;
+      appState.lastLockedVnDate = vn.dateStr;
+      appState.history.unshift({ date: vn.dateStr, ...prices });
+      appState.history = appState.history.slice(0, 30);
+
+      persistMarketState();
+      syncAllCardsImmediate(true);
+      const okMsg = `Đã khóa mốc MOC 15:30 ngày ${vn.dateStr}.`;
+      if (msgEl) msgEl.textContent = okMsg;
+      showToast(okMsg, "success");
+    }
+
+    async function fetchOilPriceApi() {
+      if (!isCurrentAdmin()) return;
+      const msgEl = document.getElementById("statusMsg");
+      if (!appState.apiKey) {
+        toggleDrawer("adminDrawer");
+        const hint = "Nhập OilPriceAPI Token để đồng bộ dữ liệu.";
+        if (msgEl) msgEl.textContent = hint;
+        showToast(hint, "warn");
+        return;
+      }
+      try {
+        showToast("Đang đồng bộ OilPriceAPI...", "info");
+        const res = await fetch(
+          "https://api.oilpriceapi.com/v1/prices/latest?by_code=BRENT_CRUDE_USD,GASOLINE_RBOB_USD,ULSD_DIESEL_USD",
+          { headers: { Authorization: `Token ${appState.apiKey}` } }
+        );
+        const data = await res.json();
+        const prices = data?.data?.prices || {};
+        if (prices.GASOLINE_RBOB_USD?.price) {
+          appState.proxies.gasolineGal = Number(prices.GASOLINE_RBOB_USD.price);
+          anchorProxies.gasolineGal = appState.proxies.gasolineGal;
+        }
+        if (prices.ULSD_DIESEL_USD?.price) {
+          appState.proxies.ulsdGal = Number(prices.ULSD_DIESEL_USD.price);
+          anchorProxies.ulsdGal = appState.proxies.ulsdGal;
+          appState.proxies.lgoMt = Number((appState.proxies.ulsdGal * 42 * 7.45).toFixed(2));
+          anchorProxies.lgoMt = appState.proxies.lgoMt;
+        }
+        if (prices.BRENT_CRUDE_USD?.price) {
+          appState.proxies.brentBbl = Number(prices.BRENT_CRUDE_USD.price);
+          anchorProxies.brentBbl = appState.proxies.brentBbl;
+        }
+
+        persistMarketState();
+        syncAllCardsImmediate(false);
+        const okMsg = `Đồng bộ API thành công lúc ${getVnNow().timeStr}.`;
+        if (msgEl) msgEl.textContent = okMsg;
+        showToast(okMsg, "success");
+      } catch (e) {
+        const errMsg = `Lỗi đồng bộ API: ${e.message}`;
+        if (msgEl) msgEl.textContent = errMsg;
+        showToast(errMsg, "error");
+      }
+    }
+
+    async function syncPublicOilDemoApi() {
+      try {
+        showToast("Đang lấy giá trực tuyến từ OilPriceAPI...", "info");
+        const res = await fetch("https://api.oilpriceapi.com/v1/demo/prices");
+        const json = await res.json();
+        const list = json?.data?.prices || [];
+        let updated = 0;
+
+        list.forEach(item => {
+          if (item.code === "BRENT_CRUDE_USD" && item.price) {
+            appState.proxies.brentBbl = Number(item.price);
+            anchorProxies.brentBbl = appState.proxies.brentBbl;
+            updated++;
+          }
+          if (item.code === "WTI_USD" && item.price) {
+            appState.proxies.usoilBbl = Number(item.price);
+            anchorProxies.usoilBbl = appState.proxies.usoilBbl;
+            updated++;
+          }
+        });
+
+        if (updated > 0) {
+          persistMarketState();
+          syncAllCardsImmediate(false);
+          showToast(`Đã đồng bộ ${updated} mã dầu thô trực tuyến (${getVnNow().timeStr}).`, "success");
+        } else if (appState.apiKey) {
+          fetchOilPriceApi();
+        } else {
+          showToast("Chưa nhận được dữ liệu mới từ cổng Demo; Admin có thể nhập API Token để lấy đủ mã.", "warn");
+        }
+      } catch (err) {
+        if (appState.apiKey) fetchOilPriceApi();
+        else showToast("Không kết nối được cổng Demo trực tuyến lúc này.", "warn");
+      }
+    }
+
+    // Khởi động ứng dụng
+    initAuth();
+    requestAnimationFrame(masterLoop);
+  </script>
+</body>
+</html>
+```
